@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
             'subscription' => \App\Http\Middleware\EnsureSubscriptionActive::class,
+            'mcp.resource' => \App\Http\Middleware\ValidateFinancialOAuthResource::class,
         ]);
 
         // Telegram mengirim POST tanpa token CSRF; keamanan lewat secret token.

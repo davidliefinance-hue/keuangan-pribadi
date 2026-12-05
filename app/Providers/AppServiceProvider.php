@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Mcp\OAuth\FinancialAccessToken;
+use App\Mcp\OAuth\FinancialOAuth;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Mcp\Server\Middleware\AddWwwAuthenticateHeader;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        Passport::ignoreRoutes();
     }
 
     /**
@@ -19,6 +23,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (! config('mcp.enabled')) {
+            return;
+        }
+
+        Passport::useAccessTokenEntity(FinancialAccessToken::class);
+        Passport::tokensCan([FinancialOAuth::SCOPE => 'Menggunakan alat Keuangan Pribadi di ChatGPT']);
+        Passport::defaultScopes([FinancialOAuth::SCOPE]);
+        Passport::tokensExpireIn(now()->addMinutes(30));
+        Passport::refreshTokensExpireIn(now()->addDays(14));
+        Passport::authorizationView('mcp.authorize');
+
+        AddWwwAuthenticateHeader::resolveResourceMetadataUrlUsing(fn () => FinancialOAuth::issuer().'/.well-known/oauth-protected-resource/mcp');
     }
 }
