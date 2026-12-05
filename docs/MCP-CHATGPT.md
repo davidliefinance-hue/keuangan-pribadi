@@ -1,6 +1,8 @@
 # Hubungkan Keuangan Pribadi ke ChatGPT
 
-Server MCP menyediakan `kalkulator_kpr` untuk menghitung plafon kredit, cicilan, dan uang muka dari angka yang diberikan di chat. Hasilnya berupa estimasi dalam Rupiah. Aplikasi meminta persetujuan melalui akun Laravel dan mengikat token OAuth ke endpoint MCP.
+Server MCP menyediakan `ringkasan_keuangan` untuk membaca pemasukan, pengeluaran, saldo, dan anggaran per pos pada satu bulan dari akun Laravel yang memberi persetujuan. Alat `kalkulator_kpr` tetap menghitung estimasi KPR dari angka di chat. Nilai uang menggunakan Rupiah.
+
+Ringkasan memakai scope `finance:read` dan tidak menyertakan riwayat transaksi satu per satu, catatan transaksi, atau bukti pembayaran. Token kalkulator lama perlu persetujuan tambahan untuk membaca ringkasan.
 
 ## Aktifkan endpoint
 
@@ -16,11 +18,11 @@ Di **Add custom MCP server**, isi kolom berikut:
 | Kolom | Isian |
 | --- | --- |
 | Name | `Keuangan Pribadi` |
-| Description | `Kalkulator KPR dalam Rupiah.` |
+| Description | `Ringkasan keuangan baca saja dan kalkulator KPR.` |
 | Connection | `Server URL` |
 | Server URL | `https://keuangan-pribadi-six.vercel.app/mcp` |
 | Authentication | `OAuth` |
 
-ChatGPT menemukan metadata OAuth, mendaftarkan kliennya, lalu membuka login dan halaman persetujuan di aplikasi. Daftar callback dibatasi ke rute connector resmi di `chatgpt.com`. Jika pengaturan OAuth lanjutan meminta scope, gunakan `mcp:use`.
+ChatGPT menemukan metadata OAuth, mendaftarkan kliennya, lalu membuka login dan halaman persetujuan di aplikasi. Daftar callback dibatasi ke rute connector resmi di `chatgpt.com`. Jika pengaturan OAuth lanjutan meminta scope, gunakan `mcp:use finance:read`. Jika sebelumnya hanya mengizinkan kalkulator, putuskan koneksi lalu hubungkan ulang untuk menerima scope baru.
 
-Setelah terhubung, coba: “Hitung perkiraan KPR untuk penghasilan Rp15 juta per bulan, cicilan berjalan Rp1 juta, tenor 20 tahun, dan bunga tahunan 6%.”
+Setelah terhubung, coba: “Tampilkan pemasukan, pengeluaran, saldo, dan anggaran per pos saya untuk November 2026.”

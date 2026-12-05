@@ -4,7 +4,13 @@
 
 @section('content')
     <h1 class="text-xl font-semibold">Hubungkan ChatGPT</h1>
-    <p class="mt-3 text-sm">Hubungkan akun <strong>{{ $user->email }}</strong> ke kalkulator Keuangan Pribadi di ChatGPT. Kalkulator hanya menggunakan angka yang diberikan saat dipanggil.</p>
+    <p class="mt-3 text-sm">Hubungkan akun <strong>{{ $user->email }}</strong> ke Keuangan Pribadi di ChatGPT.</p>
+
+    @if (collect($scopes)->contains('id', \App\Mcp\OAuth\FinancialOAuth::READ_SCOPE))
+        <p class="mt-2 text-sm">Izinkan ChatGPT membaca pemasukan, pengeluaran, saldo, dan anggaran per pos. Ringkasan yang Anda minta akan muncul di percakapan ChatGPT. Izin ini hanya memberi akses baca.</p>
+    @else
+        <p class="mt-2 text-sm">Kalkulator menggunakan angka yang diberikan saat dipanggil.</p>
+    @endif
 
     <div class="mt-6 flex flex-wrap gap-3">
         <form method="post" action="{{ route('passport.authorizations.approve') }}">

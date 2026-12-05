@@ -28,12 +28,15 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Passport::useAccessTokenEntity(FinancialAccessToken::class);
-        Passport::tokensCan([FinancialOAuth::SCOPE => 'Menggunakan alat Keuangan Pribadi di ChatGPT']);
+        Passport::tokensCan([
+            FinancialOAuth::SCOPE => 'Menggunakan alat Keuangan Pribadi di ChatGPT',
+            FinancialOAuth::READ_SCOPE => 'Membaca ringkasan pemasukan, pengeluaran, saldo, dan anggaran per pos',
+        ]);
         Passport::defaultScopes([FinancialOAuth::SCOPE]);
         Passport::tokensExpireIn(now()->addMinutes(30));
         Passport::refreshTokensExpireIn(now()->addDays(14));
         Passport::authorizationView('mcp.authorize');
 
-        AddWwwAuthenticateHeader::resolveResourceMetadataUrlUsing(fn () => FinancialOAuth::issuer().'/.well-known/oauth-protected-resource/mcp');
+        AddWwwAuthenticateHeader::resolveResourceMetadataUrlUsing(FinancialOAuth::metadataUrl(...));
     }
 }

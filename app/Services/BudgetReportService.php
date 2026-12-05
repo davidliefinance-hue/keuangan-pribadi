@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Budget;
 use App\Models\Category;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,9 +20,10 @@ class BudgetReportService
      *     totals: array<string, float>
      * }
      */
-    public function monthReport(int $year, int $month): array
+    public function monthReport(int $year, int $month, ?User $owner = null): array
     {
         $budgets = Budget::query()
+            ->when($owner !== null, fn ($query) => $query->whereBelongsTo($owner, 'user'))
             ->where('year', $year)
             ->where('month', $month)
             ->get()
@@ -31,11 +33,13 @@ class BudgetReportService
             budgetAmounts: $budgets->map(fn ($b) => (float) $b->amount),
             frequencies: $budgets->map(fn ($b) => $b->frequency),
             actuals: Transaction::query()
+                ->when($owner !== null, fn ($query) => $query->whereBelongsTo($owner, 'user'))
                 ->whereYear('date', $year)
                 ->whereMonth('date', $month)
                 ->selectRaw('category_id, SUM(amount) AS total')
                 ->groupBy('category_id')
                 ->pluck('total', 'category_id'),
+            owner: $owner,
         );
     }
 
@@ -60,10 +64,11 @@ class BudgetReportService
         );
     }
 
-    private function assemble($budgetAmounts, $frequencies, $actuals): array
+    private function assemble($budgetAmounts, $frequencies, $actuals, ?User $owner = null): array
     {
         $leaves = Category::query()
-            ->with('parent')
+            ->when($owner !== null, fn ($query) => $query->whereBelongsTo($owner, 'user'))
+            ->with(['parent' => fn ($query) => $query->when($owner !== null, fn ($query) => $query->whereBelongsTo($owner, 'user'))])
             ->leaves()
             ->orderBy('sort_order')
             ->get();
@@ -94,7 +99,7 @@ class BudgetReportService
         $incomeRows = $visible->where('type', 'income')->values()->map($makeRow);
 
         $groups = $visible
-            ->filter(fn (Category $c) => $c->parent_id !== null)
+            ->filter(fn (Category $c) => $c->parent !== null)
             ->groupBy('parent_id')
             ->map(function (Collection $children) use ($makeRow) {
                 $parent = $children->first()->parent;
