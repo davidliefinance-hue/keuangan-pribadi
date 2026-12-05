@@ -2,6 +2,8 @@
 
 Aplikasi check-up keuangan keluarga berbasis **Laravel 12** — pencatatan transaksi, anggaran, neraca, dana pensiun, dan dana pendidikan anak dalam satu tempat. Multi-user dengan data yang terisolasi penuh per akun, siap dijalankan sebagai **layanan berlangganan**: landing page publik, pendaftaran dengan bukti pembayaran + voucher diskon, dan panel admin.
 
+Untuk deploy di Vercel, ikuti [panduan konfigurasi Vercel](docs/VERCEL.md).
+
 ## Mode Berlangganan (SaaS)
 
 - **Landing page** (`/`) — halaman depan publik dengan fitur & harga; tombol Masuk / Daftar.

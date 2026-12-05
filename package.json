@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "build:vercel": "npm run build && node scripts/vercel-assets.mjs",
         "dev": "vite"
     },
     "devDependencies": {

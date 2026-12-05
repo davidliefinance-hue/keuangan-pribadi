@@ -9,7 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PaymentAdminController extends Controller
 {
@@ -28,11 +28,14 @@ class PaymentAdminController extends Controller
         ]);
     }
 
-    public function proof(Payment $payment): BinaryFileResponse
+    public function proof(Payment $payment): StreamedResponse
     {
         abort_unless($payment->proof_path && Storage::exists($payment->proof_path), 404);
 
-        return response()->file(Storage::path($payment->proof_path));
+        return Storage::response($payment->proof_path, headers: [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function approve(Request $request, Payment $payment): RedirectResponse
